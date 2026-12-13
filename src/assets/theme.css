@@ -1,0 +1,305 @@
+/* ============================================================
+   千咲 · 解弦观测站 全局主题
+   红黑剪裁 / 星炬学院 / 纸页与弦线
+   ============================================================ */
+
+:root {
+  --qx-ink: #07060b;
+  --qx-ink-soft: #0d0a12;
+  --qx-red: #c62828;
+  --qx-red-bright: #f44336;
+  --qx-red-deep: #8e0000;
+  --qx-gold: #ffd76a;
+  --qx-paper: #f5f1e8;
+  --qx-paper-dim: rgba(245, 241, 232, 0.72);
+  --qx-line: rgba(245, 241, 232, 0.1);
+  --qx-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --qx-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  --qx-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+html {
+  background: var(--qx-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--qx-paper);
+  font-family: var(--qx-sans);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(142, 0, 0, 0.24), transparent 42%),
+    radial-gradient(ellipse at 88% 12%, rgba(255, 215, 0, 0.05), transparent 34%),
+    radial-gradient(ellipse at 50% 100%, rgba(62, 9, 34, 0.28), transparent 55%),
+    linear-gradient(160deg, #08070d 0%, #100810 46%, #06060c 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+::selection {
+  color: #170407;
+  background: var(--qx-gold);
+}
+
+:focus-visible {
+  outline: 1px solid rgba(255, 215, 106, 0.7);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4,
+.qx-serif {
+  font-family: var(--qx-serif);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+code,
+kbd,
+pre,
+.qx-mono {
+  font-family: var(--qx-mono);
+}
+
+.main-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* 每个页面使用自己的氛围层，这里只负责让底层显出来 */
+.chisaki-home,
+.chisaki-page,
+.chisaki-message-board,
+.gallery-container,
+.yuzuki-resources,
+.wiki-page {
+  background: transparent !important;
+}
+
+/* 页面进入：轻微上浮 + 去模糊，游戏页不参与 */
+.main-content > *:not(.chisa-stack) {
+  animation: qx-page-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes qx-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+/* 顶部路由进度条 */
+#nprogress {
+  pointer-events: none;
+}
+#nprogress .bar {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(142, 0, 0, 0.4),
+    var(--qx-red-bright) 35%,
+    var(--qx-gold) 70%,
+    #fff3cf
+  );
+  box-shadow:
+    0 0 10px rgba(244, 67, 54, 0.75),
+    0 0 22px rgba(255, 215, 106, 0.35);
+}
+#nprogress .peg {
+  box-shadow:
+    0 0 10px rgba(244, 67, 54, 0.9),
+    0 0 24px rgba(255, 215, 106, 0.6);
+}
+
+/* 细红滚轴 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(10, 8, 14, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(198, 40, 40, 0.85), rgba(142, 0, 0, 0.5));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--qx-red-bright);
+}
+
+/* 通用装饰：给深色卡片留一点纸纹与切角 */
+.qx-paper-card {
+  position: relative;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.035), transparent 42%),
+    rgba(14, 10, 16, 0.72);
+  border: 1px solid rgba(198, 40, 40, 0.22);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.qx-paper-card::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid rgba(255, 215, 106, 0.5);
+  border-bottom: 1px solid rgba(255, 215, 106, 0.5);
+  pointer-events: none;
+}
+
+/* 标题下细线 */
+.qx-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(198, 40, 40, 0.7), transparent);
+}
+
+/* 文本重点：标题入场字距收束 + 呼吸微光 */
+.main-content:not(:has(.chisa-stack)) :is(h1, h2) {
+  animation: qx-title-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  text-shadow: 0 0 20px rgba(244, 67, 54, 0.12);
+}
+
+.main-content:not(:has(.chisa-stack)) h1 {
+  text-shadow:
+    0 0 22px rgba(244, 67, 54, 0.18),
+    0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.chisaki-message-board h1 {
+  text-shadow:
+    0 0 26px rgba(255, 215, 106, 0.16),
+    0 0 60px rgba(198, 40, 40, 0.16);
+}
+
+.chisaki-page .name {
+  text-shadow:
+    0 0 30px rgba(244, 67, 54, 0.2),
+    0 2px 20px rgba(0, 0, 0, 0.4);
+}
+
+.wiki-page h1 {
+  text-shadow:
+    0 0 26px rgba(255, 215, 106, 0.16),
+    0 2px 18px rgba(0, 0, 0, 0.38);
+}
+
+.yuzuki-resources h1,
+.yuzuki-resources .subtitle {
+  text-shadow: 0 0 28px rgba(244, 67, 54, 0.2);
+}
+
+.cantarella-player {
+  background: transparent !important;
+}
+
+.cantarella-player h3,
+.cantarella-player .title {
+  text-shadow: 0 0 18px rgba(244, 67, 54, 0.16);
+}
+
+.is-wiki .ink-wash {
+  opacity: 0.3;
+}
+
+.is-wiki .manuscript i {
+  border-left-color: rgba(198, 40, 40, 0.22);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(245, 241, 232, 0.16) 0 1px,
+      transparent 1px 17px
+    );
+}
+
+/* 页面主标题的独立笔锋线 */
+.chisaki-page .name,
+.wiki-page h1,
+.yuzuki-resources h1 {
+  position: relative;
+}
+
+.chisaki-page .name::after,
+.wiki-page h1::after,
+.yuzuki-resources h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, transparent, #f44336, #ffd76a, transparent);
+  transform-origin: left center;
+  animation: qx-title-line 5.5s ease-in-out infinite;
+}
+
+.wiki-page h1::after {
+  background: linear-gradient(90deg, transparent, #ffd76a, #c62828, transparent);
+  width: 56px;
+}
+
+.yuzuki-resources h1::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@keyframes qx-title-line {
+  0%,
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+}
+
+@keyframes qx-title-in {
+  from {
+    opacity: 0.15;
+    letter-spacing: 0.18em;
+    filter: blur(5px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.04em;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --qx-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  }
+
+  .main-content:not(:has(.chisa-stack)) h1 {
+    text-shadow: 0 0 18px rgba(244, 67, 54, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .main-content > *:not(.chisa-stack) {
+    animation: none !important;
+  }
+}

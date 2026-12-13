@@ -818,7 +818,7 @@ $gold-transparent-30: rgba(255, 215, 0, 0.3);
           &:disabled {
             background: $black-transparent-50;
             color: $white-transparent-30;
-            cursor: not-allowed;
+            animation: cursorAnimation_disabled 1s infinite step-start;
             box-shadow: none;
             border-color: $white-transparent-10;
           }

@@ -941,7 +941,7 @@ $gold-transparent-30: rgba(255, 215, 0, 0.3);
 
   &:disabled {
     opacity: 0.4;
-    cursor: not-allowed;
+    animation: cursorAnimation_disabled 1s infinite step-start;
   }
 }
 
@@ -1538,6 +1538,50 @@ audio {
   }
   50% {
     opacity: 1;
+  }
+}
+
+/* 头部自适应：避免“播放列表”被搜索框挤成两行 */
+.playlist-header {
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.left-head {
+  min-width: 0;
+  gap: 12px;
+}
+
+.left-head h3 {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 1.22rem;
+  letter-spacing: 0.02em;
+}
+
+.toggle-list-text {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.search-wrap {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .playlist-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .left-head {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .search-wrap {
+    flex: 1 1 100%;
+    width: 100%;
   }
 }
 </style>

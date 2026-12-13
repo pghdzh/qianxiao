@@ -152,17 +152,16 @@ const navItems = [
   { name: "角色解析", path: "/timeLine" },
   { name: "观测记录", path: "/message" },
   { name: "剪影图集", path: "/gallery" },
+  { name: "小游戏", path: "/game" },
   { name: "弦音对话", path: "/talk" },
   { name: "资源解析", path: "/resources" },
-  // { name: "语音共鸣", path: "/voice" },
   { name: "弦音曲库", path: "/music" },
   { name: "学院百科", path: "/wiki" },
-  // { name: "鸣谢名单", path: "/thanks" },
 ];
 
 // 分割导航项：AI对话之前为主导航，之后为下拉菜单
-const mainNavItems = computed(() => navItems.slice(0, 5)); // 前6项
-const dropdownNavItems = computed(() => navItems.slice(5)); // 后4项
+const mainNavItems = computed(() => navItems.slice(0, 6)); // 前6项
+const dropdownNavItems = computed(() => navItems.slice(6)); // 后4项
 
 const mobileNavOpen = ref(false);
 const dropdownOpen = ref(false);

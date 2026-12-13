@@ -71,6 +71,10 @@
       </div>
     </transition>
     <div v-else>
+      <PageAtmosphere
+        v-if="route.path !== '/game'"
+        :variant="atmosphereVariant"
+      />
       <navbar />
       <main class="main-content">
         <RouterView />
@@ -81,8 +85,33 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from "vue";
-import { RouterView } from "vue-router";
+import { RouterView, useRoute } from "vue-router";
 import navbar from "@/components/navbar.vue";
+import PageAtmosphere from "@/components/page-atmosphere.vue";
+import type { AtmosphereVariant } from "@/components/page-atmosphere.vue";
+
+const route = useRoute();
+
+const atmosphereVariant = computed<AtmosphereVariant>(() => {
+  switch (route.path) {
+    case "/timeLine":
+      return "timeline";
+    case "/message":
+      return "message";
+    case "/gallery":
+      return "gallery";
+    case "/resources":
+      return "resources";
+    case "/talk":
+      return "talk";
+    case "/wiki":
+      return "wiki";
+    case "/music":
+      return "music";
+    default:
+      return "home";
+  }
+});
 
 const showIntro = ref(true);
 const videoSrc = ref("");
@@ -344,6 +373,7 @@ onBeforeUnmount(() => {
 #app {
   position: relative;
   min-height: 100vh;
+  animation: cursorAnimation 1s infinite step-start;
 }
 
 /* 淡入淡出动画 */

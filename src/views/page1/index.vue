@@ -17,7 +17,9 @@
     <div class="content-section">
       <div class="quote-box">
         <div class="quote-mark">"</div>
-        <div class="quote-text">{{ currentQuote.text }}</div>
+        <Transition name="quote-swap" mode="out-in">
+          <div :key="currentQuote.text" class="quote-text">{{ currentQuote.text }}</div>
+        </Transition>
         <div class="quote-mark">"</div>
       </div>
       
@@ -62,6 +64,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 let animationFrameId: number
 let ctx: CanvasRenderingContext2D | null = null
+let quoteTimer: number | null = null
+let resizeHandler: (() => void) | null = null
 
 // 弦线数据
 interface StringLine {
@@ -85,8 +89,8 @@ const stringLines = ref<StringLine[]>([])
 const initStringLines = () => {
   if (!canvasRef.value) return
   
-  const width = canvasRef.value.width
-  const height = canvasRef.value.height
+  const width = canvasRef.value.clientWidth || window.innerWidth
+  const height = canvasRef.value.clientHeight || window.innerHeight
   const lineCount = 25
   
   stringLines.value = []
@@ -224,9 +228,9 @@ const updateStringLines = (time: number) => {
     line.y += line.speed
     
     // 如果弦线移出画布，重置到顶部
-    if (line.y > canvasRef.value!.height + line.length) {
+    if (line.y > canvasRef.value!.clientHeight + line.length) {
       line.y = -line.length
-      line.x = Math.random() * canvasRef.value!.width
+      line.x = Math.random() * canvasRef.value!.clientWidth
       line.isCut = Math.random() > 0.7
       line.cutProgress = Math.random()
     }
@@ -266,6 +270,7 @@ const startCanvasAnimation = () => {
   }
   
   resizeCanvas()
+  resizeHandler = resizeCanvas
   window.addEventListener('resize', resizeCanvas)
   
   let lastTime = 0
@@ -277,7 +282,7 @@ const startCanvasAnimation = () => {
     
     // 清除画布（使用半透明黑色实现拖尾效果）
     ctx.fillStyle = 'rgba(10, 10, 20, 0.05)'
-    ctx.fillRect(0, 0, canvasRef.value.width, canvasRef.value.height)
+    ctx.fillRect(0, 0, canvasRef.value.clientWidth, canvasRef.value.clientHeight)
     
     // 更新并绘制弦线
     updateStringLines(time / 1000)
@@ -289,11 +294,6 @@ const startCanvasAnimation = () => {
   }
   
   animationFrameId = requestAnimationFrame(animate)
-  
-  onUnmounted(() => {
-    window.removeEventListener('resize', resizeCanvas)
-    cancelAnimationFrame(animationFrameId)
-  })
 }
 
 // 浮动剪刀
@@ -367,7 +367,21 @@ onMounted(() => {
   initFloatingScissors()
   
   // 每5秒切换一次名言
-  setInterval(rotateQuote, 5000)
+  quoteTimer = window.setInterval(rotateQuote, 5000)
+})
+
+onUnmounted(() => {
+  if (quoteTimer) {
+    clearInterval(quoteTimer)
+    quoteTimer = null
+  }
+  if (resizeHandler) {
+    window.removeEventListener('resize', resizeHandler)
+    resizeHandler = null
+  }
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId)
+  }
 })
 </script>
 
@@ -711,6 +725,276 @@ onMounted(() => {
         }
       }
     }
+  }
+}
+/* ===== 千咲首页视觉强化（文本与交互不变） ===== */
+.chisaki-home {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(142, 0, 0, 0.26), transparent 44%),
+    radial-gradient(ellipse at 82% 4%, rgba(255, 215, 0, 0.05), transparent 32%),
+    radial-gradient(ellipse at 50% 108%, rgba(74, 7, 34, 0.42), transparent 58%),
+    linear-gradient(145deg, #08070d 0%, #140a13 38%, #07070e 100%);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(198, 40, 40, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(198, 40, 40, 0.035) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse at 50% 35%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 10%, transparent 70%);
+  }
+
+  .string-canvas {
+    opacity: 0.78;
+  }
+
+  .title-section {
+    &::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(78vw, 680px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      background: url("/gameRes/sigil.svg") center / contain no-repeat;
+      opacity: 0.1;
+      filter: drop-shadow(0 0 22px rgba(198, 40, 40, 0.25));
+      animation: qx-sigil-turn 96s linear infinite;
+      pointer-events: none;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      width: min(58vw, 470px);
+      height: min(58vw, 470px);
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      border: 1px solid rgba(198, 40, 40, 0.12);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 22px rgba(198, 40, 40, 0.025),
+        0 0 0 64px rgba(198, 40, 40, 0.018);
+      pointer-events: none;
+    }
+
+    .subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+
+      &::before,
+      &::after {
+        content: "";
+        width: 42px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(244, 67, 54, 0.75));
+      }
+
+      &::after {
+        transform: scaleX(-1);
+      }
+    }
+
+    .main-title {
+      background: linear-gradient(
+        135deg,
+        #f5f1e8 0%,
+        #f5f1e8 52%,
+        #ffd7c9 68%,
+        #f44336 88%,
+        #8e0000 100%
+      );
+      background-size: 100% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: qx-title-glow 7s ease-in-out infinite;
+      filter: drop-shadow(0 0 26px rgba(198, 40, 40, 0.22));
+    }
+  }
+
+  .content-section {
+    .quote-box {
+      position: relative;
+      isolation: isolate;
+      transition:
+        border-color 0.5s ease,
+        box-shadow 0.5s ease,
+        transform 0.5s ease;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+        transition: width 0.5s ease, height 0.5s ease;
+      }
+
+      &::before {
+        left: -1px;
+        top: -1px;
+        border-left: 1px solid rgba(255, 215, 106, 0.65);
+        border-top: 1px solid rgba(255, 215, 106, 0.65);
+      }
+
+      &::after {
+        right: -1px;
+        bottom: -1px;
+        border-right: 1px solid rgba(255, 215, 106, 0.65);
+        border-bottom: 1px solid rgba(255, 215, 106, 0.65);
+      }
+
+      &:hover {
+        border-color: rgba(198, 40, 40, 0.5);
+        box-shadow:
+          0 24px 70px rgba(0, 0, 0, 0.45),
+          0 0 40px rgba(198, 40, 40, 0.12);
+        transform: translateY(-2px);
+
+        &::before,
+        &::after {
+          width: 30px;
+          height: 30px;
+        }
+      }
+
+      .quote-mark {
+        animation: qx-mark-breathe 4.5s ease-in-out infinite;
+      }
+
+      .quote-text {
+        min-height: 2.4em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-wrap: balance;
+      }
+    }
+
+    .philosophy-item {
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.45s ease,
+        background 0.45s ease,
+        box-shadow 0.45s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        border-color: rgba(244, 67, 54, 0.45);
+        background: linear-gradient(140deg, rgba(198, 40, 40, 0.14), rgba(20, 12, 20, 0.72));
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+
+        .philosophy-icon {
+          transform: rotate(-14deg) scale(1.12);
+          color: #ffd76a;
+        }
+      }
+
+      .philosophy-icon {
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
+      }
+    }
+  }
+
+  .footer {
+    background:
+      linear-gradient(180deg, transparent, rgba(7, 6, 12, 0.88) 38%),
+      rgba(10, 10, 20, 0.55);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(198, 40, 40, 0.18);
+
+    .footer-quote {
+      text-shadow: 0 0 18px rgba(244, 67, 54, 0.18);
+    }
+  }
+
+  .floating-scissors {
+    text-shadow: 0 0 12px rgba(244, 67, 54, 0.4);
+  }
+}
+
+.quote-swap-enter-active,
+.quote-swap-leave-active {
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s ease;
+}
+
+.quote-swap-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(2px);
+}
+
+.quote-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+  filter: blur(2px);
+}
+
+@keyframes qx-sigil-turn {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes qx-title-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 20px rgba(198, 40, 40, 0.18));
+  }
+  50% {
+    filter: drop-shadow(0 0 38px rgba(244, 67, 54, 0.32));
+  }
+}
+
+@keyframes qx-mark-breathe {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 768px) {
+  .chisaki-home {
+    .title-section::before {
+      width: 120vw;
+      opacity: 0.07;
+    }
+
+    .title-section::after {
+      width: 86vw;
+      height: 86vw;
+    }
+
+    .content-section .quote-text {
+      min-height: 3em;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chisaki-home .title-section::before,
+  .chisaki-home .main-title,
+  .chisaki-home .quote-mark {
+    animation: none !important;
   }
 }
 </style>

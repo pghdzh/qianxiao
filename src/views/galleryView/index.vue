@@ -1299,7 +1299,7 @@ onBeforeUnmount(() => {
 
         &:disabled {
           opacity: 0.5;
-          cursor: not-allowed;
+          animation: cursorAnimation_disabled 1s infinite step-start;
         }
       }
 

@@ -1055,7 +1055,7 @@ onBeforeUnmount(() => {
           }
 
           &:disabled {
-            cursor: not-allowed;
+            animation: cursorAnimation_disabled 1s infinite step-start;
             opacity: 0.5;
 
             .button-bg {
